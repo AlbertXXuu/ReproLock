@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,8 +56,13 @@ try {
     "src/demo/public/app.css",
     "docs/assets/alvenx-wordmark.svg",
     "docs/assets/alvenx-ui.css",
+    "docs/assets/alvenx-glass-controls.css",
     "docs/assets/InstrumentSans-wdth-wght.woff2",
     "docs/assets/InstrumentSans-OFL.txt",
+    "docs/assets/fonts/misans/misans.css",
+    "docs/assets/fonts/misans/manifest.json",
+    "docs/assets/fonts/misans/MiSans-License-Agreement.pdf",
+    "docs/assets/fonts/misans/NOTICE.txt",
   ])
     assert.ok(
       entries.includes(`package/${path}`),
@@ -67,6 +72,12 @@ try {
     !entries.includes("package/docs/brand-registration.patch"),
     "obsolete parent-workspace patch must not ship",
   );
+  const fontManifest = JSON.parse(
+    await readFile(join(repositoryRoot, "docs/assets/fonts/misans/manifest.json"), "utf8"),
+  );
+  assert.equal(fontManifest.files.length, 228);
+  for (const file of fontManifest.files)
+    assert.ok(entries.includes(`package/docs/assets/fonts/misans/${file.file}`), file.file);
   assert.ok(
     entries.includes(
       "package/spikes/local-functional-regression/generated/safe-unfollow-163.spec.ts",

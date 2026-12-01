@@ -15,6 +15,7 @@ export async function verifyBrand(root) {
     "alvenx-wordmark.svg",
     "alvenx-monogram.svg",
     "alvenx-ui.css",
+    "alvenx-glass-controls.css",
     "InstrumentSans-wdth-wght.woff2",
     "InstrumentSans-OFL.txt",
   ];
@@ -26,6 +27,39 @@ export async function verifyBrand(root) {
     const bytes = await readFile(join(root, asset.path));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), asset.sha256, asset.path);
   }
+  const chinese = provenance.chineseTypography;
+  assert.equal(chinese.family, "MiSans");
+  assert.equal(chinese.latinFamily, "Instrument Sans");
+  assert.deepEqual(chinese.weights, [400, 500, 600, 700]);
+  const manifest = JSON.parse(await readFile(join(root, chinese.manifest), "utf8"));
+  assert.equal(manifest.font_family, "MiSans");
+  assert.equal(manifest.files.length, 228);
+  assert.equal(
+    manifest.files.filter((file) => file.distribution === "official-web-shard").length,
+    224,
+  );
+  assert.equal(
+    manifest.files.filter((file) => file.distribution === "official-full-fallback").length,
+    4,
+  );
+  const fontRoot = dirname(join(root, chinese.manifest));
+  assert.deepEqual(
+    (await readdir(fontRoot)).filter((name) => name.endsWith(".woff2")).sort(),
+    manifest.files.map((file) => file.file).sort(),
+  );
+  for (const file of [
+    manifest.local_css,
+    manifest.upstream_css,
+    manifest.license,
+    manifest.notice,
+    ...manifest.files,
+  ]) {
+    const bytes = await readFile(join(fontRoot, file.file));
+    assert.equal(bytes.length, file.bytes, file.file);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), file.sha256, file.file);
+  }
+  assert.equal(manifest.local_css.sha256, chinese.cssSha256);
+  assert.deepEqual(manifest.css_weights, chinese.weights);
   const svg = await readFile(join(root, "docs/assets/alvenx-wordmark.svg"), "utf8");
   assert.match(svg, /viewBox="0 0 330 100"/u);
   const readmes = (await readdir(root)).filter((name) => /^README(?:[._-].*)?\.md$/iu.test(name));
@@ -45,6 +79,9 @@ export async function verifyBrand(root) {
     brandRevision: provenance.brandRevision,
     interfaceRevision: provenance.interfaceRevision,
     homeNavigationRevision: provenance.homeNavigationRevision,
+    chineseFontFiles: manifest.files.length,
+    chineseWebShards: 224,
+    chineseFullFallbacks: 4,
   };
 }
 

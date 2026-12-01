@@ -26,3 +26,14 @@ has been independently reproduced.
 
 The AlvenX wordmark contains vector outlines produced using Instrument Sans. This attribution does
 not imply endorsement by the font authors or copyright holders.
+
+## MiSans
+
+ReproLock includes the original official MiSans 400/500/600/700 WOFF2 Unicode-range
+subsets and original official full-font fallback faces for Chinese interface text
+and user-supplied content. The font binaries,
+portable stylesheet, upstream URLs, retrieval metadata and per-file SHA-256 are
+retained in `docs/assets/fonts/misans/` and included in standalone source archives.
+The original `MiSans-License-Agreement.pdf` and `NOTICE.txt` in that directory govern
+font software separately from ReproLock's Apache-2.0 source license. Binary bytes,
+Unicode ranges and weights are unchanged; Instrument Sans stays first for Latin text.

@@ -157,6 +157,17 @@ Open **http://127.0.0.1:7872**. You can inspect the frozen standalone test, save
 20+20 rerun. New evidence is stored under `output/demo/`; raw process output is not persisted by
 default. The UI remains English to match the other AlvenX project interfaces.
 
+The Demo uses Instrument Sans for Latin text and MiSans for Chinese user-supplied text
+and native controls. Original official 400/500/600/700 WOFF2 subsets, portable CSS,
+license and a SHA-256 manifest are retained under `docs/assets/fonts/misans/` and ship
+in the standalone source archive. The loopback server exposes them at
+`/assets/fonts/misans/`; browsers fetch only the glyph ranges needed by visible text.
+Official unmodified full-font faces cover glyphs missing from the web subsets, with
+Unicode ranges limited to that missing coverage.
+Code uses explicit Latin monospace faces followed by MiSans for Chinese glyphs.
+See the [MiSans license](docs/assets/fonts/misans/MiSans-License-Agreement.pdf)
+and [third-party notices](THIRD_PARTY_NOTICES.md).
+
 ![English Safe Unfollow reference UI showing a saved, independently verified 20+20 differential](docs/demo-evidence/demo-1440.png)
 
 The screenshot shows the saved 2026-09-04 run. It is not evidence of a new execution.

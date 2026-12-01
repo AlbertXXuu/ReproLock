@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
-import { lstat, opendir, readFile } from "node:fs/promises";
+import { lstat, opendir, readFile, readdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -46,6 +46,10 @@ const publicFiles: Record<string, [string, string]> = {
   "/assets/alvenx-wordmark.svg": ["docs/assets/alvenx-wordmark.svg", "image/svg+xml"],
   "/assets/alvenx-monogram.svg": ["docs/assets/alvenx-monogram.svg", "image/svg+xml"],
   "/assets/alvenx-ui.css": ["docs/assets/alvenx-ui.css", "text/css; charset=utf-8"],
+  "/assets/alvenx-glass-controls.css": [
+    "docs/assets/alvenx-glass-controls.css",
+    "text/css; charset=utf-8",
+  ],
   "/assets/InstrumentSans-wdth-wght.woff2": [
     "docs/assets/InstrumentSans-wdth-wght.woff2",
     "font/woff2",
@@ -71,6 +75,21 @@ export async function startDemo(options: {
   root?: string;
 }): Promise<{ address: string; close: () => Promise<void> }> {
   const root = options.root ?? repositoryRoot;
+  const servedFiles = { ...publicFiles };
+  const fontRoot = "docs/assets/fonts/misans";
+  const fontTypes: Record<string, string> = {
+    css: "text/css; charset=utf-8",
+    woff2: "font/woff2",
+    pdf: "application/pdf",
+    txt: "text/plain; charset=utf-8",
+    json: "application/json; charset=utf-8",
+    md: "text/plain; charset=utf-8",
+  };
+  for (const file of await readdir(join(root, fontRoot), { withFileTypes: true })) {
+    const contentType = fontTypes[file.name.split(".").at(-1) ?? ""];
+    if (file.isFile() && contentType)
+      servedFiles[`/assets/fonts/misans/${file.name}`] = [join(fontRoot, file.name), contentType];
+  }
   const runner = new DemoRunner(root, await readConfig(options.configPath));
   const token = randomBytes(24).toString("hex");
   const historical = {
@@ -197,7 +216,7 @@ export async function startDemo(options: {
         }
         return;
       }
-      const file = publicFiles[url.pathname];
+      const file = servedFiles[url.pathname];
       if (file) {
         let contents = await readFile(join(root, file[0]));
         if (url.pathname === "/")

@@ -17,7 +17,12 @@
     {
       "path": "docs/assets/alvenx-ui.css",
       "source": "foundation/brand/interface/alvenx-ui.css",
-      "sha256": "b4bc3051213c2d9a1a37af80233d0b4978941d73c5945f6a792b84271e1d5c0c"
+      "sha256": "a8013b115271c45be0c329b4b0ecc8fd4767a2a1fcbf6a2cec67bd353ec47612"
+    },
+    {
+      "path": "docs/assets/alvenx-glass-controls.css",
+      "source": "foundation/brand/interface/alvenx-glass-controls.css",
+      "sha256": "b35fbb866ea1d9a3c32bf8be10361fc3d054d564dab908c4326169cc1b08c282"
     },
     {
       "path": "docs/assets/InstrumentSans-wdth-wght.woff2",
@@ -42,5 +47,14 @@
     }
   ],
   "wordmarkAlignmentRevision": "2026-09-04.1",
-  "homeNavigationRevision": "2026-09-04.1"
+  "homeNavigationRevision": "2026-09-04.1",
+  "chineseTypography": {
+    "revision": "2026-10-13.1",
+    "family": "MiSans",
+    "latinFamily": "Instrument Sans",
+    "manifest": "docs/assets/fonts/misans/manifest.json",
+    "css": "docs/assets/fonts/misans/misans.css",
+    "cssSha256": "e0d254d0d474d14579590e800ba01ad000a2feb442f6e5bca7d5b018aadeb087",
+    "weights": [400, 500, 600, 700]
+  }
 }

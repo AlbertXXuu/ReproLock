@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ax-glass-system">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,14 +7,16 @@
     <title>ReproLock · AlvenX</title>
     <link rel="icon" href="/assets/alvenx-monogram.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/assets/alvenx-ui.css">
+    <link rel="stylesheet" href="/assets/fonts/misans/misans.css">
     <link rel="stylesheet" href="/app.css">
+    <link rel="stylesheet" href="/assets/alvenx-glass-controls.css">
     <script src="/app.js" defer></script>
   </head>
   <body class="ax-canvas">
     <a class="skip-link" href="#main">Skip to verification workspace</a>
-    <header class="ax-product-header">
+    <header class="ax-product-header ax-glass-chrome">
       <button type="button" data-alvenx-home aria-label="AlvenX — Back to top"><img class="ax-product-header__wordmark" src="/assets/alvenx-wordmark.svg" width="330" height="100" alt="AlvenX"></button>
-      <nav aria-label="Product"><a href="#main">ReproLock</a><span class="local-tag">LOCAL</span></nav>
+      <nav aria-label="Product"><a class="ax-glass-nav-item" href="#main">ReproLock</a><span class="local-tag">LOCAL</span></nav>
     </header>
     <main id="main">
       <section class="intro" aria-labelledby="title">
@@ -22,20 +24,20 @@
         <div class="intro-note"><span class="stage">SPIKE_CONDITIONAL</span><p class="ax-reading">Run the same Playwright test 20 times on each revision.<br>Check the fix with actual UI outcomes, independent verification and retained evidence.</p><p class="muted">A technical Demo of Safe Unfollow #163. The manual baseline also achieves a stable differential; time and maintenance savings remain unproven.</p></div>
       </section>
       <div class="workspace">
-        <section class="case-panel panel" aria-labelledby="case-heading">
+        <section class="case-panel panel ax-cubic-surface" aria-labelledby="case-heading">
           <div class="section-top"><span class="eyebrow">01 / CASE</span><span class="pill">User-supplied local target</span></div>
           <h2 id="case-heading">Safe Unfollow <span class="muted">#163</span></h2>
           <p class="case-description">The upload page should recover after interrupted analysis.</p>
           <p class="muted">A stale loading state should not block the next upload. Each attempt clears and verifies origin state, then injects the same interruption scenario.</p>
-          <div class="revisions"><div><span>Pre-fix</span><code id="pre-revision"></code></div><div><span>Post-fix</span><code id="post-revision"></code></div></div>
+          <div class="revisions ax-cubic-surface"><div><span>Pre-fix</span><code id="pre-revision"></code></div><div><span>Post-fix</span><code id="post-revision"></code></div></div>
           <dl class="facts"><div><dt>Target</dt><dd>127.0.0.1:4173</dd></div><div><dt>Execution</dt><dd>Chromium · 1 worker · 0 retries</dd></div><div><dt>Independent checkpoints</dt><dd>Processing cleared, input enabled, idle message visible</dd></div><div><dt>Model calls</dt><dd>0 · Model-free replay</dd></div></dl>
           <details class="source-detail"><summary>Inspect the frozen test</summary><p class="muted">Plain Playwright source. Runs independently without ReproLock.</p><div class="link-row"><a href="/test/safe-unfollow-163.spec.ts" download="safe-unfollow-163.spec.ts">Download test</a><a href="/test/playwright.config.ts" download="playwright.config.ts">Download config</a></div><pre id="test-source">Loading source…</pre></details>
         </section>
-        <section class="run-panel panel" aria-labelledby="run-heading">
+        <section class="run-panel panel ax-cubic-surface" aria-labelledby="run-heading">
           <div class="section-top"><span class="eyebrow">02 / RUN</span><span id="state-badge" class="pill">Not run</span></div>
           <h2 id="run-heading">Verify the differential</h2>
           <p class="muted">Check the two configured local revisions, then start, test and clean up each in sequence. Every run creates a separate evidence directory.</p>
-          <div class="actions"><button id="start" class="ax-liquid-control primary" type="button">Run 20 + 20 checks <span aria-hidden="true">↗</span></button><button id="cancel" class="secondary" type="button" disabled>Cancel run</button></div>
+          <div class="actions"><button id="start" class="ax-liquid-control primary ax-cubic-surface ax-glass-action" type="button">Run 20 + 20 checks <span aria-hidden="true">↗</span></button><button id="cancel" class="secondary ax-cubic-surface ax-glass-action" type="button" disabled>Cancel run</button></div>
           <div class="preflight"><button id="check" class="text-button" type="button">Check prerequisites</button><span id="prerequisites">Configure target paths and install local dependencies</span></div>
           <div id="run-status" class="run-status" role="status" aria-live="polite"><strong id="phase">Waiting to start</strong><span id="timing">Stored experiments are shown below and do not count toward this run.</span></div>
           <div class="side-progress"><div><span>Pre-fix <strong id="pre-count">0 / 20</strong></span><progress id="pre-progress" max="20" value="0" aria-label="Completed pre-fix attempts"></progress></div><div><span>Post-fix <strong id="post-count">0 / 20</strong></span><progress id="post-progress" max="20" value="0" aria-label="Completed post-fix attempts"></progress></div></div>
@@ -46,7 +48,7 @@
           <details id="attempt-detail"><summary>Inspect individual attempts <span id="observed-count">0 completed</span></summary><div class="table-scroll"><table><thead><tr><th>Version / attempt</th><th>Result</th><th>First failed checkpoint</th></tr></thead><tbody id="attempts"></tbody></table></div></details>
         </section>
       </div>
-      <section class="history panel ax-scroll-target" aria-labelledby="history-heading">
+      <section class="history panel ax-scroll-target ax-cubic-surface" aria-labelledby="history-heading">
         <div class="history-copy"><span class="eyebrow">03 / STORED EXPERIMENTS</span><h2 id="history-heading">Keep the evidence and its limits.</h2><p class="muted">Stored experiments, not this run. Blind test: 2026-09-01. Independent revalidation: 2026-09-04. Both the generated test and manual baseline recorded 20/20 expected pre-fix failures and 20/20 post-fix passes.</p></div>
         <div><p id="history-verification" class="history-verdict">Verifying stored evidence…</p><p class="muted source-path">Source: <code>revalidation/2026-09-04/execution.json</code></p><details><summary>Inspect stored summaries and verification</summary><pre id="history-json"></pre></details></div>
       </section>

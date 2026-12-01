@@ -16,6 +16,16 @@ and brand-use boundaries are in [Third-Party Notices](../THIRD_PARTY_NOTICES.md)
 320px, followed by `<br>` and the separate `<sub>FUNCTIONAL REGRESSION EVIDENCE</sub>` line before
 the H1. The Demo reuses that SVG at 160px inside `.ax-product-header`.
 
+Chinese typography revision **2026-10-13.1** uses MiSans after Instrument Sans in the
+interface stack. Exact official fonts, portable CSS, license and provenance live in
+`docs/assets/fonts/misans/`; the Demo serves them from `/assets/fonts/misans/`.
+Code uses the canonical `--ax-font-mono`: explicit Latin monospace faces, then
+MiSans for Chinese glyphs, then the generic monospace fallback. Its existing size
+and line height remain unchanged.
+`brand:verify` checks every font hash and the standalone source-package smoke checks
+their inclusion. These immutable upstream resources are excluded from formatting;
+code and other monospace views keep their existing family.
+
 Header activation follows home-navigation revision **2026-09-04.1**: wrap the wordmark in a
 native `type="button"` with `data-alvenx-home` and the accessible name `AlvenX — Back to top`.
 Use the canonical CSS reset/focus rules. Pointer, Enter and Space return the current document

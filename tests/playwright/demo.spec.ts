@@ -60,18 +60,28 @@ test("Demo loads standalone brand resources and preserves canonical responsive h
       .evaluateAll((links) => links.filter((link) => /[↗→↓]/u.test(link.textContent ?? "")).length),
   ).toBe(0);
   const restingBackground = await start.evaluate(
-    (element) => getComputedStyle(element).backgroundColor,
+    (element) => getComputedStyle(element, "::before").backgroundColor,
   );
   await start.hover();
   await expect
-    .poll(() => start.evaluate((element) => getComputedStyle(element).backgroundColor))
+    .poll(() => start.evaluate((element) => getComputedStyle(element, "::before").backgroundColor))
     .not.toBe(restingBackground);
   for (const width of [390, 900, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     await page.evaluate(() => document.fonts.ready);
+    const metricLayout = await page.locator(".metrics > div").evaluateAll((cells) => ({
+      rows: new Set(cells.map((cell) => Math.round(cell.getBoundingClientRect().top))).size,
+      labelsFit: cells.every((cell) => {
+        const label = cell.querySelector("span")!;
+        return label.getBoundingClientRect().right <= cell.getBoundingClientRect().right + 1;
+      }),
+    }));
+    expect(metricLayout).toEqual({ rows: width === 390 ? 2 : 1, labelsFit: true });
     const styles = await page.locator(".ax-product-header").evaluate((header) => {
       const style = getComputedStyle(header);
       const logo = header.querySelector("img");
+      const fill = getComputedStyle(header, "::before");
+      const rim = getComputedStyle(header, "::after");
       return {
         top: style.top,
         padding: style.padding,
@@ -83,6 +93,8 @@ test("Demo loads standalone brand resources and preserves canonical responsive h
         overflow: document.documentElement.scrollWidth > innerWidth,
         font: getComputedStyle(document.body).fontFamily,
         fontReady: document.fonts.check('16px "Instrument Sans"'),
+        fillSegments: fill.clipPath.match(/curve by /gu)?.length,
+        rimSegments: rim.clipPath.match(/curve by /gu)?.length,
       };
     });
     expect(styles).toEqual({
@@ -94,8 +106,10 @@ test("Demo loads standalone brand resources and preserves canonical responsive h
       logoWidth: 160,
       loaded: true,
       overflow: false,
-      font: '"Instrument Sans", "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif',
+      font: '"Instrument Sans", MiSans, "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif',
       fontReady: true,
+      fillSegments: 8,
+      rimSegments: 16,
     });
   }
   await start.focus();
@@ -110,11 +124,154 @@ test("Demo loads standalone brand resources and preserves canonical responsive h
     "alvenx-wordmark.svg",
     "alvenx-monogram.svg",
     "alvenx-ui.css",
+    "alvenx-glass-controls.css",
     "InstrumentSans-wdth-wght.woff2",
     "InstrumentSans-OFL.txt",
   ])
     expect((await page.request.get(`${demo.address}/assets/${resource}`)).ok()).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test("MiSans renders Chinese from local subsets and preserves code typography", async ({
+  page,
+}) => {
+  const failed: string[] = [];
+  page.on("requestfailed", (request) => failed.push(request.url()));
+  await page.goto(demo.address);
+  await page.locator(".case-description").evaluate((element) => {
+    element.replaceChildren();
+    for (const weight of [400, 500, 600, 700]) {
+      const text = document.createElement("span");
+      text.id = `chinese-${weight}`;
+      text.style.fontWeight = String(weight);
+      text.textContent = "中文输入模型运行结果验证";
+      element.append(text);
+      const punctuation = document.createElement("span");
+      punctuation.id = `punctuation-${weight}`;
+      punctuation.style.fontWeight = String(weight);
+      punctuation.textContent = "中文问题？撤销／重做";
+      element.append(punctuation);
+    }
+  });
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("DOM.enable");
+  await cdp.send("CSS.enable");
+  const { root } = await cdp.send("DOM.getDocument");
+  for (const weight of [400, 500, 600, 700]) {
+    const { nodeId } = await cdp.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: `#chinese-${weight}`,
+    });
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    const expectedFace = {
+      400: "MiSans-Regular",
+      500: "MiSans-Medium",
+      600: "MiSans-Semibold",
+      700: "MiSans-Bold",
+    }[weight];
+    expect(
+      fonts.some(
+        (font) =>
+          font.isCustomFont && font.postScriptName === expectedFace && font.glyphCount === 12,
+      ),
+      JSON.stringify({ weight, fonts }),
+    ).toBe(true);
+    const punctuation = await cdp.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: `#punctuation-${weight}`,
+    });
+    const punctuationFonts = (
+      await cdp.send("CSS.getPlatformFontsForNode", { nodeId: punctuation.nodeId })
+    ).fonts;
+    expect(punctuationFonts.reduce((total, font) => total + font.glyphCount, 0)).toBe(10);
+    expect(
+      punctuationFonts.every((font) => font.isCustomFont && font.postScriptName === expectedFace),
+    ).toBe(true);
+  }
+  const code = page.locator("#pre-revision");
+  expect(await code.evaluate((element) => getComputedStyle(element).fontFamily)).toContain(
+    "monospace",
+  );
+  const css = await page.request.get(`${demo.address}/assets/fonts/misans/misans.css`);
+  expect(css.headers()["content-type"]).toContain("text/css");
+  expect(await css.text()).not.toContain("https://cdn-font");
+  const license = await page.request.get(
+    `${demo.address}/assets/fonts/misans/MiSans-License-Agreement.pdf`,
+  );
+  expect(license.headers()["content-type"]).toBe("application/pdf");
+  expect((await license.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  expect(
+    (await page.request.get(`${demo.address}/assets/fonts/misans/nonexistent.woff2`)).status(),
+  ).toBe(404);
+  expect(failed).toEqual([]);
+  await cdp.detach();
+});
+
+test("Code renders Latin monospace and Chinese MiSans in the same actual node", async ({
+  page,
+}) => {
+  await page.goto(demo.address);
+  const code = page.locator("#pre-revision");
+  await code.evaluate((element) => {
+    element.replaceChildren();
+    for (const [id, content] of [
+      ["code-latin", "ABC 123"],
+      ["code-chinese", "中文问题？撤销／重做"],
+    ] as const) {
+      const span = document.createElement("span");
+      span.id = id;
+      span.textContent = content;
+      element.append(span);
+    }
+  });
+  await page.evaluate(async () => {
+    const element = document.querySelector("#pre-revision") as HTMLElement;
+    const style = getComputedStyle(element);
+    await document.fonts.load(
+      `${style.fontWeight} ${style.fontSize} MiSans`,
+      "中文问题？撤销／重做",
+    );
+    await document.fonts.ready;
+  });
+  const stack = await code.evaluate((element) => getComputedStyle(element).fontFamily);
+  expect(stack).toBe(
+    '"Cascadia Code", SFMono-Regular, Menlo, Consolas, "Liberation Mono", MiSans, monospace',
+  );
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const fontsFor = async (selector: string) => {
+      const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+      return (await cdp.send("CSS.getPlatformFontsForNode", { nodeId })).fonts;
+    };
+    const chinese = await fontsFor("#code-chinese");
+    expect(chinese.reduce((count, font) => count + font.glyphCount, 0)).toBe(10);
+    expect(chinese.every((font) => font.isCustomFont && /^MiSans-/.test(font.postScriptName))).toBe(
+      true,
+    );
+    const latin = await fontsFor("#code-latin");
+    expect(latin.length).toBeGreaterThan(0);
+    expect(
+      latin.every((font) =>
+        /Cascadia|SFMono|Menlo|Consolas|LiberationMono/i.test(font.postScriptName),
+      ),
+    ).toBe(true);
+    const advances = await page.locator("#code-latin").evaluate((element) => {
+      const node = element.firstChild as Text;
+      return [...node.data].map((_, index) => {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        return range.getBoundingClientRect().width;
+      });
+    });
+    expect(Math.max(...advances) - Math.min(...advances)).toBeLessThan(0.1);
+  } finally {
+    await cdp.detach();
+  }
 });
 
 test("Demo rejects an oversized retained export before parsing it", async ({ request }) => {

@@ -35,6 +35,11 @@
       "linter": { "enabled": false }
     },
     {
+      "includes": ["docs/assets/fonts/misans/**"],
+      "formatter": { "enabled": false },
+      "linter": { "enabled": false }
+    },
+    {
       "includes": ["spikes/local-functional-regression/**/*.json"],
       "formatter": {
         "enabled": false
