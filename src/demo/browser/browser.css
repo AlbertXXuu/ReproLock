@@ -19,6 +19,10 @@
   .browser-lab .ax-product-header nav a { padding-inline: 5px; font-size: .82rem; }
   .browser-lab .intro { display: block; }
   .browser-lab .intro p { margin-top: 12px; }
+  .browser-lab #attempt-detail :is(th, td) {
+    padding-inline: clamp(3px, .9vw, 4px);
+    overflow-wrap: normal;
+  }
 }
 .browser-lab .ax-product-header nav a { white-space: nowrap; }
 .browser-lab .run-controls { flex-wrap: wrap; }
