@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" class="ax-glass-system browser-lab">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ReproLock · Run the browser demo</title>
+    <link rel="icon" href="./assets/alvenx-monogram.svg">
+    <link rel="stylesheet" href="./assets/fonts/misans/misans.css">
+    <link rel="stylesheet" href="./app.css">
+    <link rel="stylesheet" href="./assets/alvenx-native.css">
+    <link rel="stylesheet" href="./browser.css">
+    <script type="module" src="./assets/alvenx-native.mjs"></script>
+    <script type="module" src="./browser.js"></script>
+  </head>
+  <body class="ax-canvas">
+    <a class="skip-link" href="#main" data-text="skip">Skip to verification</a>
+    <header class="ax-product-header ax-glass-chrome" data-ax-header-optics>
+      <button type="button" data-alvenx-home aria-label="AlvenX — Back to top"><img class="ax-product-header__wordmark" src="./assets/alvenx-wordmark.svg" width="160" height="49" alt="AlvenX"></button>
+      <nav aria-label="Demo navigation" data-ax-header-compact>
+        <a class="ax-glass-nav-item" href="https://alvenx.com/#demos"><span class="ax-glass-nav-label" data-text="demos">Demos</span></a>
+        <a class="ax-glass-nav-item" id="language" href="?lang=zh-CN" lang="zh-CN" aria-label="简体中文"><span class="ax-glass-nav-label">中文</span></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="intro" aria-labelledby="title">
+        <div><h1 id="title" class="ax-display">ReproLock</h1></div>
+        <p class="ax-reading" data-text="description">Run the same interruption on two working browser fixtures and check whether the interface recovers.</p>
+      </section>
+      <section class="panel ax-cubic-surface run-panel" aria-labelledby="run-heading">
+        <h2 id="run-heading" data-text="compare">Run a live comparison</h2>
+        <p class="muted" data-text="scope">This demo uses a built-in sample in your browser. Each attempt starts fresh and checks the rendered interface.</p>
+        <div class="actions run-controls">
+          <label><span data-text="repeats">Attempts per version</span>
+            <select id="repeats" class="ax-field"><option>1</option><option selected>3</option><option>5</option></select>
+          </label>
+          <button id="start" class="primary ax-glass-action" type="button" data-text="run">Run comparison</button>
+          <button id="cancel" class="secondary ax-glass-action" type="button" disabled data-text="cancel">Cancel run</button>
+        </div>
+        <div class="run-status" role="status" aria-live="polite"><strong id="phase" data-text="ready">Ready</strong><span id="timing"></span></div>
+        <progress id="progress" value="0" max="6" aria-label="Completed checks"></progress>
+        <div class="metrics browser-metrics">
+          <div><strong id="before-result">—</strong><span data-text="before">Before fix · passed</span></div>
+          <div><strong id="after-result">—</strong><span data-text="after">After fix · passed</span></div>
+        </div>
+        <details id="attempt-detail">
+          <summary data-text="checks">Inspect each outcome</summary>
+          <div class="table-scroll"><table><thead><tr><th data-text="version">Version</th><th data-text="attempt">Attempt</th><th data-text="busy">Busy cleared</th><th data-text="input">Input enabled</th><th data-text="idle">Ready message visible</th></tr></thead><tbody id="attempts"></tbody></table></div>
+        </details>
+        <button id="export" class="secondary ax-glass-action" type="button" disabled data-text="export">Export run evidence</button>
+      </section>
+      <section class="fixture-section ax-scroll-target" aria-labelledby="fixtures-heading">
+        <h2 id="fixtures-heading" data-text="try">Try the two versions yourself</h2>
+        <p class="muted" data-text="tryHelp">Start analysis, then interrupt it before it completes.</p>
+        <div id="fixtures" class="workspace"></div>
+      </section>
+      <footer>
+        <a href="https://alvenx.com/notes/engineering/verified-browser-regression" data-text="case">Engineering case</a>
+        <a href="https://github.com/AlbertXXuu/ReproLock/tree/codex/browser-live-demo-20261201" data-text="source">Browser demo source</a>
+        <a href="https://github.com/AlbertXXuu/ReproLock/blob/5166f9cb7f9a686e536bd39c12824c6ba07f96f4/docs/demo.md" data-text="local">Full local Playwright demo</a>
+      </footer>
+    </main>
+    <template id="fixture">
+      <article class="panel ax-cubic-surface fixture">
+        <h3 class="fixture-heading"></h3>
+        <div class="fixture-preview" aria-busy="false">
+          <label><span data-text="sample">Sample</span>
+            <select class="sample ax-field"><option data-text="sampleName">Built-in sample</option></select>
+          </label>
+          <p class="fixture-status" data-state="idle" role="status" data-text="fixtureReady">Ready for another sample</p>
+        </div>
+        <div class="actions">
+          <button class="begin secondary ax-glass-action" type="button" data-text="begin">Start analysis</button>
+          <button class="interrupt secondary ax-glass-action" type="button" disabled data-text="interrupt">Interrupt</button>
+          <button class="reset secondary ax-glass-action" type="button" data-text="reset">Reset</button>
+        </div>
+      </article>
+    </template>
+  </body>
+</html>

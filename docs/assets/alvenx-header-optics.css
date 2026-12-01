@@ -1,0 +1,170 @@
+/* Showcase header material for native navigation. Load after the common glass controls. */
+.ax-glass-system [data-ax-header-optics] .ax-header-ink {
+  position: absolute;
+  display: none;
+  pointer-events: none;
+}
+
+.ax-glass-system [data-ax-header-optics] .ax-header-ink[data-active] { display: block; }
+
+.ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]):focus-visible {
+  outline: 3px solid rgb(37 99 235 / 48%);
+  outline-offset: 5px;
+}
+
+@media (forced-colors: none) {
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-ink="linear"],
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-ink="linear"] span { -webkit-text-fill-color: transparent; }
+
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-compact] { --ax-header-nav-compact: 1; }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]) {
+    --ax-header-nav-reveal: 0;
+    --ax-header-nav-corner: 22px;
+    --ax-header-nav-fill: rgb(255 255 255 / 35%);
+    position: relative;
+    isolation: isolate;
+    color: #52647a;
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])),
+  .ax-glass-system [data-ax-header-optics] details[open] > :is(.ax-glass-nav-item, [data-ax-nav-item]) {
+    --ax-header-nav-reveal: 1;
+    color: #0b1731;
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]):is([aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+    --ax-header-nav-fill: rgb(234 241 255 / 70%);
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-label, [data-ax-nav-label]) {
+    --ax-header-pill-inline: 11px;
+    --ax-header-pill-block: 10px;
+    --ax-header-nav-corner: 16px;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item], .ax-glass-nav-label, [data-ax-nav-label]) {
+    --ax-header-nav-shape: inset(0 round var(--ax-header-nav-corner));
+  }
+
+  @supports (clip-path: shape(from 0 0, hline to 100%, close)) {
+    .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item], .ax-glass-nav-label, [data-ax-nav-label]) {
+      --ax-nav-r: var(--ax-header-nav-corner);
+      --ax-nav-a: calc(.18 * var(--ax-nav-r));
+      --ax-nav-b: calc(.28 * var(--ax-nav-r));
+      --ax-nav-c: calc(.54 * var(--ax-nav-r));
+      --ax-nav-d: calc(.64 * var(--ax-nav-r));
+      --ax-nav-e: calc(.82 * var(--ax-nav-r));
+      --ax-header-nav-shape: shape(from var(--ax-nav-r) 0,
+        hline to calc(100% - var(--ax-nav-r)),
+        curve by var(--ax-nav-e) var(--ax-nav-a) with var(--ax-nav-b) 0 / var(--ax-nav-d) 0,
+        curve by var(--ax-nav-a) var(--ax-nav-e) with var(--ax-nav-a) var(--ax-nav-a) / var(--ax-nav-a) var(--ax-nav-c),
+        vline to calc(100% - var(--ax-nav-r)),
+        curve by calc(-1 * var(--ax-nav-a)) var(--ax-nav-e) with 0 var(--ax-nav-b) / 0 var(--ax-nav-d),
+        curve by calc(-1 * var(--ax-nav-e)) var(--ax-nav-a) with calc(-1 * var(--ax-nav-a)) var(--ax-nav-a) / calc(-1 * var(--ax-nav-c)) var(--ax-nav-a),
+        hline to var(--ax-nav-r),
+        curve by calc(-1 * var(--ax-nav-e)) calc(-1 * var(--ax-nav-a)) with calc(-1 * var(--ax-nav-b)) 0 / calc(-1 * var(--ax-nav-d)) 0,
+        curve by calc(-1 * var(--ax-nav-a)) calc(-1 * var(--ax-nav-e)) with calc(-1 * var(--ax-nav-a)) calc(-1 * var(--ax-nav-a)) / calc(-1 * var(--ax-nav-a)) calc(-1 * var(--ax-nav-c)),
+        vline to var(--ax-nav-r),
+        curve by var(--ax-nav-a) calc(-1 * var(--ax-nav-e)) with 0 calc(-1 * var(--ax-nav-b)) / 0 calc(-1 * var(--ax-nav-d)),
+        curve by var(--ax-nav-e) calc(-1 * var(--ax-nav-a)) with var(--ax-nav-a) calc(-1 * var(--ax-nav-a)) / var(--ax-nav-c) calc(-1 * var(--ax-nav-a)),
+        close);
+    }
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item])::before,
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item])::after,
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]) > :is(.ax-glass-nav-label, [data-ax-nav-label])::before,
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]) > :is(.ax-glass-nav-label, [data-ax-nav-label])::after {
+    position: absolute;
+    z-index: -1;
+    clip-path: var(--ax-header-nav-shape);
+    opacity: var(--ax-header-nav-reveal);
+    pointer-events: none;
+    transition: opacity 320ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item])::before {
+    content: "";
+    inset: 0;
+    background-color: var(--ax-header-nav-fill);
+    background-image: radial-gradient(ellipse at var(--ax-glass-light-x, 22%) var(--ax-glass-light-y, 8%),
+      rgb(255 255 255 / 18%), transparent 72%);
+    backdrop-filter: none;
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item])::after {
+    content: "";
+    inset: -1px;
+    padding: 1.35px;
+    border-radius: var(--ax-header-nav-corner);
+    background-image: linear-gradient(var(--ax-glass-light-angle, 146.31deg),
+      rgb(255 255 255 / 96%), rgb(255 255 255 / 24%) 40%, transparent 60%, rgb(79 70 229 / 22%));
+    -webkit-mask: linear-gradient(white, white) content-box, linear-gradient(white, white);
+    mask: linear-gradient(white, white) content-box, linear-gradient(white, white);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]) > :is(.ax-glass-nav-label, [data-ax-nav-label])::before,
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]) > :is(.ax-glass-nav-label, [data-ax-nav-label])::after {
+    content: none;
+  }
+
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-compact] :is(.ax-glass-nav-item, [data-ax-nav-item]):has(> :is(.ax-glass-nav-label, [data-ax-nav-label]))::before,
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-compact] :is(.ax-glass-nav-item, [data-ax-nav-item]):has(> :is(.ax-glass-nav-label, [data-ax-nav-label]))::after {
+    content: none;
+  }
+
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-compact] :is(.ax-glass-nav-item, [data-ax-nav-item]) > :is(.ax-glass-nav-label, [data-ax-nav-label])::before {
+    content: "";
+    inset: calc(-1 * var(--ax-header-pill-block)) calc(-1 * var(--ax-header-pill-inline));
+    background-color: rgb(234 241 255 / 72%);
+    background-image: linear-gradient(var(--ax-glass-light-angle, 146.31deg), rgb(255 255 255 / 72%), transparent 56%, rgb(79 70 229 / 22%));
+    backdrop-filter: none;
+  }
+
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-compact] :is(.ax-glass-nav-item, [data-ax-nav-item]) > :is(.ax-glass-nav-label, [data-ax-nav-label])::after {
+    content: "";
+    inset: calc(1px - var(--ax-header-pill-block)) calc(1px - var(--ax-header-pill-inline));
+    background-color: rgb(248 251 255 / 66%);
+    background-image: radial-gradient(ellipse at var(--ax-glass-light-x, 22%) var(--ax-glass-light-y, 8%),
+      rgb(255 255 255 / 30%), transparent 72%);
+    mask: none;
+    padding: 0;
+  }
+
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-tray]::before {
+    background-color: rgb(244 249 255 / 65%);
+    background-image: linear-gradient(var(--ax-glass-light-angle, 146.31deg),
+      rgb(255 255 255 / 69%), transparent 58%, rgb(79 70 229 / 22%));
+  }
+
+  .ax-glass-system [data-ax-header-optics] [data-ax-header-tray]::after {
+    inset: 1px;
+    background-color: rgb(244 249 255 / 91%);
+    background-image: radial-gradient(ellipse at var(--ax-glass-light-x, 22%) var(--ax-glass-light-y, 8%),
+      rgb(255 255 255 / 24%), transparent 76%);
+    mask: none;
+    padding: 0;
+  }
+
+  @media (prefers-contrast: no-preference) {
+    .ax-glass-system [data-ax-header-optics]:is(.ax-product-header, #alvenx-header)::after {
+      background-image: linear-gradient(var(--ax-glass-light-angle, 146.31deg),
+        rgb(255 255 255 / 62.5%), transparent 26%, transparent 74%, rgb(79 70 229 / 18%));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item], .ax-glass-nav-label, [data-ax-nav-label])::before,
+    .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item], .ax-glass-nav-label, [data-ax-nav-label])::after { transition: none; }
+  }
+}
+
+@media (forced-colors: active) {
+  .ax-glass-system [data-ax-header-optics] .ax-header-ink[data-active] { display: none; }
+  .ax-glass-system [data-ax-header-optics] :is(.ax-glass-nav-item, [data-ax-nav-item]):focus-visible { outline-color: Highlight; }
+}

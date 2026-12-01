@@ -22,6 +22,7 @@
     "check": "pnpm format:check && pnpm lint && pnpm brand:verify && pnpm typecheck && pnpm typecheck:standalone && pnpm test && pnpm test:healing --repeat-each=1 --reporter=line && pnpm evidence:verify && pnpm demo:verify:recorded && pnpm drawdb:verify:recorded",
     "brand:verify": "node scripts/verify-brand.mjs",
     "demo": "node src/demo/server.ts",
+    "demo:build:browser": "node scripts/export-browser-demo.mjs",
     "reprolock": "node src/verify/cli.ts",
     "regression": "node src/verify/cli.ts",
     "quickstart": "node scripts/quickstart.mjs",

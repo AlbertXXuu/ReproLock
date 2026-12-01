@@ -1,0 +1,34 @@
+.browser-lab .ax-product-header nav { justify-content: flex-end; }
+
+.browser-lab .intro { max-width: 100%; align-items: end; margin-bottom: 40px; }
+.browser-lab .run-panel { max-width: 100%; }
+.browser-lab .run-controls { align-items: end; }
+.browser-lab .run-controls label, .browser-lab .fixture-preview label { display: grid; gap: 5px; }
+.browser-lab select { padding: 0 12px; }
+.browser-lab progress { width: 100%; accent-color: var(--ax-indigo); }
+.browser-metrics { grid-template-columns: repeat(2, 1fr); }
+.browser-lab #export { margin-top: 16px; }
+.fixture-section { margin-top: 48px; }
+.fixture-section .workspace { margin-top: 16px; }
+.fixture h3 { margin-top: 0; }
+.fixture-status { margin: 12px 0 0; min-height: 1.62em; }
+.fixture .actions { margin: 16px 0 0; }
+.browser-lab footer { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+@media (max-width: 600px) {
+  .browser-lab .ax-product-header nav { gap: 2px; }
+  .browser-lab .ax-product-header nav a { padding-inline: 5px; font-size: .82rem; }
+  .browser-lab .intro { display: block; }
+  .browser-lab .intro p { margin-top: 12px; }
+}
+.browser-lab .ax-product-header nav a { white-space: nowrap; }
+.browser-lab .run-controls { flex-wrap: wrap; }
+.browser-lab .run-controls > .ax-glass-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  border-radius: 18px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.browser-lab .browser-metrics > div { display: grid; justify-content: start; }
+.browser-lab .browser-metrics strong { white-space: nowrap; }
