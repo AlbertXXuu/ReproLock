@@ -34,7 +34,7 @@ export function createFixture(node, recover, copy) {
     preview.setAttribute("aria-busy", String(next !== "idle"));
     sample.disabled = next !== "idle";
     status.dataset.state = next;
-    status.textContent = next === "idle" ? copy.ready : copy.analyzing;
+    status.textContent = copy(next === "idle" ? "ready" : "analyzing");
     buttons();
   }
   function reset() {
@@ -73,7 +73,13 @@ export function createFixture(node, recover, copy) {
     reset,
     begin,
     interrupt,
-    lock(value) { locked = value; buttons(); },
+    localize() {
+      paint(mode);
+    },
+    lock(value) {
+      locked = value;
+      buttons();
+    },
   };
 }
 
@@ -84,6 +90,7 @@ export function observeFixture(node, readyLabel) {
   return {
     busyCleared: preview.getAttribute("aria-busy") === "false",
     inputEnabled: !sample.matches(":disabled"),
-    readyVisible: !status.hidden && status.getClientRects().length > 0 && status.textContent === readyLabel,
+    readyVisible:
+      !status.hidden && status.getClientRects().length > 0 && status.textContent === readyLabel,
   };
 }

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ReproLock · Run the browser demo</title>
+    <title>ReproLock · Interruption recovery</title>
     <link rel="icon" href="./assets/alvenx-monogram.svg">
     <link rel="stylesheet" href="./assets/fonts/misans/misans.css">
     <link rel="stylesheet" href="./app.css">
@@ -21,49 +21,52 @@
         <a class="ax-glass-nav-item" id="language" href="?lang=zh-CN" lang="zh-CN" aria-label="简体中文"><span class="ax-glass-nav-label">中文</span></a>
       </nav>
     </header>
-    <main id="main">
+    <main id="main" tabindex="-1">
       <section class="intro" aria-labelledby="title">
         <div><h1 id="title" class="ax-display">ReproLock</h1></div>
-        <p class="ax-reading" data-text="description">Run the same interruption on two working browser fixtures and check whether the interface recovers.</p>
+        <p class="ax-reading" data-text="description">Check whether two versions of the same browser sample return to ready after interrupted analysis.</p>
       </section>
       <section class="panel ax-cubic-surface run-panel" aria-labelledby="run-heading">
-        <h2 id="run-heading" data-text="compare">Run a live comparison</h2>
-        <p class="muted" data-text="scope">This demo uses a built-in sample in your browser. Each attempt starts fresh and checks the rendered interface.</p>
+        <h2 id="run-heading" data-text="compare">Compare interruption recovery</h2>
+        <p class="muted" data-text="scope">Each attempt resets the built-in sample and checks the displayed result.</p>
         <div class="actions run-controls">
           <label><span data-text="repeats">Attempts per version</span>
             <select id="repeats" class="ax-field"><option>1</option><option selected>3</option><option>5</option></select>
           </label>
-          <button id="start" class="primary ax-glass-action" type="button" data-text="run">Run comparison</button>
+          <button id="start" class="primary ax-glass-action" type="button" disabled data-text="run">Run comparison</button>
           <button id="cancel" class="secondary ax-glass-action" type="button" disabled data-text="cancel">Cancel run</button>
         </div>
-        <div class="run-status" role="status" aria-live="polite"><strong id="phase" data-text="ready">Ready</strong><span id="timing"></span></div>
-        <progress id="progress" value="0" max="6" aria-label="Completed checks"></progress>
+        <div class="run-status" role="status"><strong id="phase">Loading the sample…</strong><span id="timing"></span></div>
+        <button id="retry" class="secondary ax-glass-action" type="button" hidden data-text="retry">Reload the demo</button>
+        <noscript><p>Enable JavaScript to run the browser comparison.</p></noscript>
+        <progress id="progress" value="0" max="6" aria-label="Completed attempts"></progress>
         <div class="metrics browser-metrics">
           <div><strong id="before-result">—</strong><span data-text="before">Before fix · passed</span></div>
           <div><strong id="after-result">—</strong><span data-text="after">After fix · passed</span></div>
         </div>
         <details id="attempt-detail">
-          <summary data-text="checks">Inspect each outcome</summary>
-          <div class="table-scroll"><table><thead><tr><th data-text="version">Version</th><th data-text="attempt">Attempt</th><th data-text="busy">Busy cleared</th><th data-text="input">Input enabled</th><th data-text="idle">Ready message visible</th></tr></thead><tbody id="attempts"></tbody></table></div>
+          <summary data-text="checks">View attempt results</summary>
+          <p id="empty-attempts" class="muted" data-text="empty">Run a comparison to see the checks for each attempt.</p>
+          <div class="table-scroll" hidden><table><thead><tr><th scope="col" data-text="version">Version</th><th scope="col" data-text="attempt">Attempt</th><th scope="col" data-text="busy">Busy cleared</th><th scope="col" data-text="input">Input enabled</th><th scope="col" data-text="idle">Ready message visible</th></tr></thead><tbody id="attempts"></tbody></table></div>
         </details>
         <button id="export" class="secondary ax-glass-action" type="button" disabled data-text="export">Export run evidence</button>
       </section>
       <section class="fixture-section ax-scroll-target" aria-labelledby="fixtures-heading">
         <h2 id="fixtures-heading" data-text="try">Try the two versions yourself</h2>
-        <p class="muted" data-text="tryHelp">Start analysis, then interrupt it before it completes.</p>
+        <p class="muted" data-text="tryHelp">Start analysis, interrupt it before it completes, then use Reset to try again.</p>
         <div id="fixtures" class="workspace"></div>
       </section>
       <footer>
-        <a href="https://alvenx.com/notes/engineering/verified-browser-regression" data-text="case">Engineering case</a>
-        <a href="https://github.com/AlbertXXuu/ReproLock/tree/codex/browser-live-demo-20261201" data-text="source">Browser demo source</a>
-        <a href="https://github.com/AlbertXXuu/ReproLock/blob/5166f9cb7f9a686e536bd39c12824c6ba07f96f4/docs/demo.md" data-text="local">Full local Playwright demo</a>
+        <a id="case-link" href="https://alvenx.com/notes/engineering/verified-browser-regression" data-text="case">DrawDB #687 case study</a>
+        <a href="https://github.com/AlbertXXuu/ReproLock/tree/browser-demo-20261206/src/demo/browser" data-text="source">Browser sample source</a>
+        <a href="https://github.com/AlbertXXuu/ReproLock/blob/5166f9cb7f9a686e536bd39c12824c6ba07f96f4/docs/demo.md" data-text="local">Safe Unfollow #163 local demo</a>
       </footer>
     </main>
     <template id="fixture">
       <article class="panel ax-cubic-surface fixture">
-        <h3 class="fixture-heading"></h3>
+        <h3 class="fixture-heading">Browser sample</h3>
         <div class="fixture-preview" aria-busy="false">
-          <label><span data-text="sample">Sample</span>
+          <label><span data-text="sample">Fixed sample</span>
             <select class="sample ax-field"><option data-text="sampleName">Built-in sample</option></select>
           </label>
           <p class="fixture-status" data-state="idle" role="status" data-text="fixtureReady">Ready for another sample</p>
