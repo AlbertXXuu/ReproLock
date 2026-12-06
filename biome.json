@@ -30,7 +30,13 @@
       "formatter": { "enabled": false }
     },
     {
-      "includes": ["docs/assets/alvenx-ui.css"],
+      "includes": [
+        "docs/assets/alvenx-ui.css",
+        "docs/assets/alvenx-glass-controls.css",
+        "docs/assets/alvenx-header-optics.css",
+        "docs/assets/alvenx-header-transmission.mjs",
+        "docs/assets/alvenx-native-core.mjs"
+      ],
       "formatter": { "enabled": false },
       "linter": { "enabled": false }
     },
