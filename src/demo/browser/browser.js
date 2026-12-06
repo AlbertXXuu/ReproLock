@@ -1,5 +1,5 @@
 const caseId = "browser-interruption";
-const sourceTag = "browser-demo-20261206";
+const sourceTag = "browser-demo-20261206.1";
 const localeCookie = "alvenx-locale";
 const get = (id) => document.getElementById(id);
 const start = get("start");
@@ -73,6 +73,8 @@ function requestedLocale() {
   const requested = new URLSearchParams(location.search).get("lang");
   if (requested === "en") return "en";
   if (requested === "zh" || requested === "zh-CN") return "zh-CN";
+  const entryLocale = history.state?.reproLockLocale;
+  if (entryLocale === "en" || entryLocale === "zh-CN") return entryLocale;
   return document.cookie.split(";").some((value) => value.trim() === localeCookie + "=zh-CN")
     ? "zh-CN"
     : "en";
@@ -166,7 +168,8 @@ language.addEventListener("click", (event) => {
   const destination = new URL(location.href);
   const next = t("zh-CN", "en");
   destination.searchParams.set("lang", next);
-  history.pushState(history.state, "", destination);
+  history.replaceState({ ...history.state, reproLockLocale: locale }, "");
+  history.pushState({ ...history.state, reproLockLocale: next }, "", destination);
   document.cookie =
     localeCookie +
     "=" +
