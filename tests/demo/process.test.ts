@@ -59,7 +59,8 @@ test("owned processes receive the restricted environment by default", {
 });
 
 test("owned process tree is observed and terminated without touching an unrelated process", {
-  timeout: 35_000,
+  // Readiness, observation and both cleanup budgets are independent on Windows.
+  timeout: 75_000,
 }, async () => {
   const unrelated = new OwnedProcess(
     process.execPath,
@@ -74,6 +75,7 @@ test("owned process tree is observed and terminated without touching an unrelate
     ],
     process.cwd(),
   );
+  let verified = false;
   try {
     const readyBy = Date.now() + 10_000;
     while (!owned.output.includes("child-ready") && Date.now() < readyBy && !owned.exited)
@@ -81,13 +83,14 @@ test("owned process tree is observed and terminated without touching an unrelate
     assert.match(owned.output, /child-ready/u);
     await owned.observe();
     const cleanup = await owned.stop();
+    verified = cleanup.verified;
     assert.ok(cleanup.observed >= 2);
     assert.equal(cleanup.survivors, 0);
     assert.equal(cleanup.verified, true);
     assert.ok(unrelated.child.pid);
     assert.doesNotThrow(() => process.kill(unrelated.child.pid as number, 0));
   } finally {
-    await owned.stop();
+    if (!verified) await owned.stop();
     await unrelated.stop();
   }
 });
