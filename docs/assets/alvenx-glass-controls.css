@@ -1,0 +1,252 @@
+/* AlvenX portable Liquid Glass controls. Load after the host interface styles. */
+@property --ax-glass-phase {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@property --ax-action-contact {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes ax-glass-orbit { to { --ax-glass-phase: 1turn; } }
+
+.ax-glass-system {
+  --ax-glass-light-angle: 146.31deg;
+  --ax-glass-light-x: 22%;
+  --ax-glass-light-y: 8%;
+}
+
+@supports (rotate: atan2(1, 1)) and (width: calc(cos(0deg) * 1px)) {
+  .ax-glass-system {
+    --ax-glass-light-dx: calc(-.28 * cos(var(--ax-glass-phase)) + .25 * sin(var(--ax-glass-phase)));
+    --ax-glass-light-dy: calc(-.28 * sin(var(--ax-glass-phase)) - .42 * cos(var(--ax-glass-phase)));
+    --ax-glass-light-angle: atan2(calc(-1 * var(--ax-glass-light-dx)), var(--ax-glass-light-dy));
+    --ax-glass-light-x: clamp(0%, calc(50% + var(--ax-glass-light-dx) * 100%), 100%);
+    --ax-glass-light-y: clamp(0%, calc(50% + var(--ax-glass-light-dy) * 100%), 100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ax-glass-system { animation: ax-glass-orbit 48s linear infinite; }
+    .ax-glass-system[data-ax-glass-motion="paused"] { animation-play-state: paused; }
+  }
+}
+
+.ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item):focus-visible {
+  outline: 2px solid var(--ax-focus-color, #2563EB);
+  outline-offset: 3px;
+}
+
+.ax-glass-system .ax-glass-nav-item { min-block-size: 44px; }
+.ax-glass-system .ax-glass-nav-label { display: inline-flex; align-items: center; gap: inherit; }
+:where(.ax-glass-action, .ax-glass-nav-item, .ax-glass-menu, .ax-glass-nav-label) { position: relative; }
+
+@media (forced-colors: none) {
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-menu, .ax-glass-nav-label) {
+    --ax-glass-corner: 16px;
+    --ax-glass-fill: rgb(238 246 255 / 72%);
+    --ax-glass-ink: #0B1731;
+    --ax-glass-blur: 18px;
+    --ax-glass-bevel: 1px;
+    --ax-glass-reveal: 1;
+    --ax-glass-paint-inset: 0px;
+    --ax-glass-path: inset(0 round var(--ax-glass-corner));
+    isolation: isolate;
+  }
+
+  .ax-glass-system .ax-glass-menu {
+    --ax-glass-corner: 30px;
+    --ax-glass-fill: rgb(244 249 255 / 92%);
+    --ax-glass-blur: 20px;
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-menu),
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item):is(:hover, :focus-visible, :active, [aria-expanded="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item) { color: var(--ax-glass-ink); }
+
+  .ax-glass-system .ax-glass-action:is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"]) {
+    --ax-glass-fill: rgb(248 251 255 / 85%);
+  }
+
+  .ax-glass-system .ax-glass-action:active { --ax-glass-fill: rgb(225 235 255 / 93%); }
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, [data-ax-nav-item]) { --ax-action-contact-target: 0; }
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, [data-ax-nav-item]):where(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
+    --ax-action-contact-target: 1;
+  }
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, [data-ax-nav-item]):active:not(:disabled, [aria-disabled="true"]) {
+    --ax-action-contact-target: 2;
+  }
+  .ax-glass-system .ax-glass-action:is(:disabled, [aria-disabled="true"]) { --ax-glass-reveal: .46; }
+
+  .ax-glass-system .ax-glass-nav-item {
+    --ax-glass-reveal: 0;
+    --ax-glass-fill: rgb(248 251 255 / 68%);
+    --ax-glass-blur: 14px;
+  }
+
+  .ax-glass-system .ax-glass-nav-item:is(:hover, :focus-visible, [aria-expanded="true"], [aria-pressed="true"], [aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+    --ax-glass-reveal: 1;
+  }
+
+  .ax-glass-system details[open] > .ax-glass-nav-item { --ax-glass-reveal: 1; }
+  .ax-glass-system details[open] > .ax-glass-action { --ax-glass-fill: rgb(248 251 255 / 85%); }
+
+  .ax-glass-system .ax-glass-nav-item:is([aria-selected="true"], [aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+    --ax-glass-fill: rgb(237 233 254 / 93%);
+  }
+
+  .ax-glass-system .ax-glass-nav-item > .ax-glass-nav-label {
+    --ax-glass-fill: inherit;
+    --ax-glass-reveal: inherit;
+    --ax-glass-paint-inset: -7px -10px;
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item:not(:has(> .ax-glass-nav-label)), .ax-glass-nav-label, .ax-glass-menu)::before,
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item:not(:has(> .ax-glass-nav-label)), .ax-glass-nav-label, .ax-glass-menu)::after {
+    position: absolute;
+    z-index: -1;
+    inset: var(--ax-glass-paint-inset);
+    clip-path: var(--ax-glass-painted-path, var(--ax-glass-path));
+    opacity: var(--ax-glass-reveal);
+    pointer-events: none;
+    content: "";
+    transition: var(--ax-glass-paint-transition, opacity 360ms cubic-bezier(.22, 1, .36, 1));
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item:not(:has(> .ax-glass-nav-label)), .ax-glass-nav-label, .ax-glass-menu)::before {
+    background-color: var(--ax-glass-fill);
+    background-image: var(--ax-glass-face-image,
+      radial-gradient(ellipse at var(--ax-glass-light-x) var(--ax-glass-light-y), rgb(255 255 255 / 28%), transparent 75%));
+    -webkit-backdrop-filter: blur(var(--ax-glass-blur)) saturate(148%);
+    backdrop-filter: blur(var(--ax-glass-blur)) saturate(148%);
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item:not(:has(> .ax-glass-nav-label)), .ax-glass-nav-label, .ax-glass-menu)::after {
+    padding: var(--ax-glass-rim-padding, var(--ax-glass-bevel));
+    background-image: var(--ax-glass-edge-image, linear-gradient(var(--ax-glass-light-angle),
+      rgb(255 255 255 / 95%), rgb(255 255 255 / 38%) 52%, rgb(79 70 229 / 24%)));
+    -webkit-mask: var(--ax-glass-rim-mask, linear-gradient(white, white) content-box, linear-gradient(white, white));
+    mask: var(--ax-glass-rim-mask, linear-gradient(white, white) content-box, linear-gradient(white, white));
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    border-radius: var(--ax-glass-rim-radius, var(--ax-glass-corner));
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, [data-ax-nav-item], [data-ax-nav-label])::before,
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, [data-ax-nav-item], [data-ax-nav-label])::after {
+    /* Shift the specular spot and the colored bounce together. The contact state never moves the hit area. */
+    --ax-action-contact: var(--ax-action-contact-target);
+    --ax-action-hover: min(1, var(--ax-action-contact));
+    --ax-action-press: max(0, calc(var(--ax-action-contact) - 1));
+    --ax-action-light-x: clamp(0%, calc(var(--ax-glass-light-x) + 7% * var(--ax-action-hover) - 3% * var(--ax-action-press)), 100%);
+    --ax-action-light-y: clamp(0%, calc(var(--ax-glass-light-y) + 12% * var(--ax-action-hover) + 5% * var(--ax-action-press)), 100%);
+    --ax-action-light-angle: calc(var(--ax-glass-light-angle) + 13deg * var(--ax-action-hover) - 7deg * var(--ax-action-press));
+    --ax-glass-paint-transition: opacity 360ms cubic-bezier(.22, 1, .36, 1),
+      --ax-action-contact 260ms cubic-bezier(.22, 1, .36, 1), background-color 220ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, [data-ax-nav-item], [data-ax-nav-label])::before {
+    --ax-glass-face-image:
+      radial-gradient(ellipse 67% 140% at var(--ax-action-light-x) var(--ax-action-light-y),
+        rgb(255 255 255 / calc(.36 + .29 * var(--ax-action-hover) - .15 * var(--ax-action-press))) 0%,
+        rgb(255 255 255 / 15%) 42%, transparent 74%),
+      linear-gradient(var(--ax-action-light-angle), rgb(147 197 253 / 18%) 0%, transparent 44%,
+        rgb(255 255 255 / 12%) 62%, rgb(167 139 250 / calc(.13 + .08 * var(--ax-action-press))) 100%),
+      linear-gradient(0deg, rgb(79 70 229 / calc(.10 + .13 * var(--ax-action-press))), transparent 33%);
+  }
+
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, [data-ax-nav-item], [data-ax-nav-label])::after {
+    --ax-glass-edge-image:
+      radial-gradient(ellipse 65% 155% at var(--ax-action-light-x) var(--ax-action-light-y),
+        rgb(255 255 255 / calc(.25 + .37 * var(--ax-action-hover))) 0%, transparent 67%),
+      linear-gradient(var(--ax-action-light-angle), rgb(255 255 255 / 78%) 0%, rgb(255 255 255 / 44%) 48%,
+        rgb(79 70 229 / calc(.28 + .16 * var(--ax-action-press))) 100%);
+  }
+
+  @supports (clip-path: shape(from 0 0, hline to 100%, close)) {
+    .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, .ax-glass-menu, [data-ax-nav-item], [data-ax-nav-label]) {
+      --ax-glass-a: calc(var(--ax-glass-unit-a, .24) * var(--ax-glass-corner));
+      --ax-glass-b: calc(var(--ax-glass-unit-b, .04) * var(--ax-glass-corner));
+      --ax-glass-c: calc(var(--ax-glass-unit-c, .72) * var(--ax-glass-corner));
+      --ax-glass-d: calc(var(--ax-glass-unit-d, .52) * var(--ax-glass-corner));
+      --ax-glass-e: calc(var(--ax-glass-unit-e, .76) * var(--ax-glass-corner));
+      --ax-glass-curve:
+        hline to calc(100% - var(--ax-glass-corner)),
+        curve by var(--ax-glass-e) var(--ax-glass-a) with var(--ax-glass-b) 0 / var(--ax-glass-d) 0,
+        curve by var(--ax-glass-a) var(--ax-glass-e) with var(--ax-glass-a) var(--ax-glass-a) / var(--ax-glass-a) var(--ax-glass-c),
+        vline to calc(100% - var(--ax-glass-corner)),
+        curve by calc(-1 * var(--ax-glass-a)) var(--ax-glass-e) with 0 var(--ax-glass-b) / 0 var(--ax-glass-d),
+        curve by calc(-1 * var(--ax-glass-e)) var(--ax-glass-a) with calc(-1 * var(--ax-glass-a)) var(--ax-glass-a) / calc(-1 * var(--ax-glass-c)) var(--ax-glass-a),
+        hline to var(--ax-glass-corner),
+        curve by calc(-1 * var(--ax-glass-e)) calc(-1 * var(--ax-glass-a)) with calc(-1 * var(--ax-glass-b)) 0 / calc(-1 * var(--ax-glass-d)) 0,
+        curve by calc(-1 * var(--ax-glass-a)) calc(-1 * var(--ax-glass-e)) with calc(-1 * var(--ax-glass-a)) calc(-1 * var(--ax-glass-a)) / calc(-1 * var(--ax-glass-a)) calc(-1 * var(--ax-glass-c)),
+        vline to var(--ax-glass-corner),
+        curve by var(--ax-glass-a) calc(-1 * var(--ax-glass-e)) with 0 calc(-1 * var(--ax-glass-b)) / 0 calc(-1 * var(--ax-glass-d)),
+        curve by var(--ax-glass-e) calc(-1 * var(--ax-glass-a)) with var(--ax-glass-a) calc(-1 * var(--ax-glass-a)) / var(--ax-glass-c) calc(-1 * var(--ax-glass-a)),
+        close;
+      --ax-glass-path: shape(from var(--ax-glass-corner) 0, var(--ax-glass-curve));
+    }
+
+    @media (prefers-contrast: no-preference) {
+      .ax-glass-system :is(.ax-product-header, #alvenx-header).ax-glass-chrome::after {
+        background: linear-gradient(var(--ax-glass-light-angle),
+          rgb(255 255 255 / 70%), transparent 32%, transparent 68%, rgb(79 70 229 / 18%)),
+          rgb(255 255 255 / 55%);
+      }
+    }
+  }
+
+  @supports (clip-path: shape(evenodd from 0 0, hline to 100%, close)) {
+    .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, [data-ax-nav-item], [data-ax-nav-label])::after {
+      /* Inset the same cubic contour to keep the bevel continuous around each corner. */
+      --ax-glass-rim-width: 1px;
+      --ax-glass-rim-r: calc(var(--ax-glass-corner) - var(--ax-glass-rim-width));
+      --ax-glass-rim-a: calc(var(--ax-glass-unit-a, .24) * var(--ax-glass-rim-r));
+      --ax-glass-rim-b: calc(var(--ax-glass-unit-b, .04) * var(--ax-glass-rim-r));
+      --ax-glass-rim-c: calc(var(--ax-glass-unit-c, .72) * var(--ax-glass-rim-r));
+      --ax-glass-rim-d: calc(var(--ax-glass-unit-d, .52) * var(--ax-glass-rim-r));
+      --ax-glass-rim-e: calc(var(--ax-glass-unit-e, .76) * var(--ax-glass-rim-r));
+      --ax-glass-rim-far: calc(100% - var(--ax-glass-corner));
+      --ax-glass-rim-padding: 0;
+      --ax-glass-rim-radius: 0;
+      --ax-glass-rim-mask: none;
+      --ax-glass-painted-path: shape(evenodd from var(--ax-glass-corner) 0, var(--ax-glass-curve),
+        move to var(--ax-glass-corner) var(--ax-glass-rim-width),
+        hline to var(--ax-glass-rim-far),
+        curve by var(--ax-glass-rim-e) var(--ax-glass-rim-a) with var(--ax-glass-rim-b) 0 / var(--ax-glass-rim-d) 0,
+        curve by var(--ax-glass-rim-a) var(--ax-glass-rim-e) with var(--ax-glass-rim-a) var(--ax-glass-rim-a) / var(--ax-glass-rim-a) var(--ax-glass-rim-c),
+        vline to var(--ax-glass-rim-far),
+        curve by calc(-1 * var(--ax-glass-rim-a)) var(--ax-glass-rim-e) with 0 var(--ax-glass-rim-b) / 0 var(--ax-glass-rim-d),
+        curve by calc(-1 * var(--ax-glass-rim-e)) var(--ax-glass-rim-a) with calc(-1 * var(--ax-glass-rim-a)) var(--ax-glass-rim-a) / calc(-1 * var(--ax-glass-rim-c)) var(--ax-glass-rim-a),
+        hline to var(--ax-glass-corner),
+        curve by calc(-1 * var(--ax-glass-rim-e)) calc(-1 * var(--ax-glass-rim-a)) with calc(-1 * var(--ax-glass-rim-b)) 0 / calc(-1 * var(--ax-glass-rim-d)) 0,
+        curve by calc(-1 * var(--ax-glass-rim-a)) calc(-1 * var(--ax-glass-rim-e)) with calc(-1 * var(--ax-glass-rim-a)) calc(-1 * var(--ax-glass-rim-a)) / calc(-1 * var(--ax-glass-rim-a)) calc(-1 * var(--ax-glass-rim-c)),
+        vline to var(--ax-glass-corner),
+        curve by var(--ax-glass-rim-a) calc(-1 * var(--ax-glass-rim-e)) with 0 calc(-1 * var(--ax-glass-rim-b)) / 0 calc(-1 * var(--ax-glass-rim-d)),
+        curve by var(--ax-glass-rim-e) calc(-1 * var(--ax-glass-rim-a)) with var(--ax-glass-rim-a) calc(-1 * var(--ax-glass-rim-a)) / var(--ax-glass-rim-c) calc(-1 * var(--ax-glass-rim-a)),
+        close);
+    }
+  }
+
+  @supports not (clip-path: shape(evenodd from 0 0, hline to 100%, close)) {
+    .ax-glass-system .ax-glass-action {
+      --ax-glass-path: inset(0 round var(--ax-glass-corner));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, .ax-glass-menu)::before,
+    .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item, .ax-glass-nav-label, .ax-glass-menu)::after { transition: none; }
+  }
+}
+
+@media (forced-colors: active) {
+  .ax-glass-system :is(.ax-glass-action, .ax-glass-nav-item):focus-visible { outline-color: Highlight; }
+}
