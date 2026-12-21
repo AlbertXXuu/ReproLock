@@ -94,7 +94,7 @@ test("Demo loads standalone brand resources and preserves canonical responsive h
       logoWidth: 160,
       loaded: true,
       overflow: false,
-      font: '"Instrument Sans", "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif',
+      font: '"Instrument Sans", MiSans, "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif',
       fontReady: true,
     });
   }
