@@ -171,6 +171,14 @@ export class OwnedProcess {
       if (ms <= 0) throw new Error("Cleanup deadline reached");
       return Math.min(ms, limit);
     };
+    // Windows retains the creating parent's PID after that parent exits. An unobserved
+    // process with such a parent is ambiguous and cannot be counted as cleaned or killed.
+    const hasUnobservedDescendant = (rows: ProcessIdentity[]) =>
+      process.platform === "win32" &&
+      rows.some(
+        (row) =>
+          this.identities.has(row.parent) && this.identities.get(row.pid)?.started !== row.started,
+      );
     let inventoryAvailable = true;
     try {
       await this.observe();
@@ -208,7 +216,8 @@ export class OwnedProcess {
         inventoryAvailable &&
         this.exited &&
         this.identities.size > 0 &&
-        alive.length === 0
+        alive.length === 0 &&
+        !hasUnobservedDescendant(rows)
       ) {
         return { observed: this.identities.size, survivors: 0, verified: true };
       }
@@ -243,6 +252,8 @@ export class OwnedProcess {
       }
       await Promise.race([this.closed, delay(remaining(3_000))]);
       const after = await snapshot(remaining());
+      if (hasUnobservedDescendant(after))
+        return { observed: this.identities.size, survivors: -1, verified: false };
       const survivors = after.filter(
         (row) => this.identities.get(row.pid)?.started === row.started,
       ).length;

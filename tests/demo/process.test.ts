@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtemp, rmdir, unlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { OwnedProcess, restrictedChildEnvironment } from "../../src/demo/process.ts";
@@ -123,5 +126,64 @@ test("observed Node startup records a short-lived process before it executes", {
   } finally {
     const cleanup = await owned.stop();
     assert.equal(cleanup.verified, true);
+  }
+});
+
+test("Windows cleanup stays unverified for a live unobserved child of an exited root", {
+  skip: process.platform !== "win32",
+  timeout: 65_000,
+}, async () => {
+  const directory = await mkdtemp(join(tmpdir(), "reprolock-orphan-child-"));
+  const stopFile = join(directory, "stop");
+  const childScript = `
+    const { existsSync } = require("node:fs");
+    setTimeout(() => process.exit(), 55_000).unref();
+    setInterval(() => { if (existsSync(process.argv[1])) process.exit(); }, 50);
+  `;
+  const rootScript = `
+    const { spawn } = require("node:child_process");
+    const child = spawn(process.execPath, ["-e", ${JSON.stringify(childScript)}, process.argv[1]],
+      { windowsHide: true, detached: true, stdio: "ignore" });
+    child.unref();
+    process.stdout.write(String(child.pid));
+  `;
+  const owned = new OwnedProcess(
+    process.execPath,
+    ["-e", rootScript, stopFile],
+    directory,
+    {},
+    false,
+    "observed-node",
+  );
+  let childPid: number | undefined;
+  const childAlive = () => {
+    if (!childPid) return false;
+    try {
+      process.kill(childPid, 0);
+      return true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ESRCH") throw error;
+      return false;
+    }
+  };
+  try {
+    await owned.startObserved();
+    assert.equal(await owned.closed, 0);
+    childPid = Number(owned.output);
+    assert.ok(Number.isInteger(childPid) && childPid > 0 && childAlive());
+    // Force the missed-inventory case even if a periodic snapshot caught the child.
+    owned.identities.delete(childPid);
+    const cleanup = await owned.stop();
+    assert.equal(cleanup.verified, false);
+    assert.equal(cleanup.survivors, -1);
+    assert.equal(childAlive(), true);
+  } finally {
+    await writeFile(stopFile, "");
+    if (!owned.exited) await owned.stop();
+    const stoppedBy = Date.now() + 4_000;
+    while (childAlive() && Date.now() < stoppedBy) await delay(50);
+    assert.equal(childAlive(), false);
+    await unlink(stopFile);
+    await rmdir(directory);
   }
 });
