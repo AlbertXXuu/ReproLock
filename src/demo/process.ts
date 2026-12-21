@@ -4,6 +4,18 @@ import { promisify } from "node:util";
 
 const execute = promisify(execFile);
 type ProcessIdentity = { pid: number; parent: number; started: string };
+// Windows starts PowerShell and CIM for each snapshot.
+const snapshotTimeout = process.platform === "win32" ? 6_000 : 3_000;
+const observedNodePreload = `--import=data:text/javascript,${encodeURIComponent(`
+  // This launch argument is only for the runner, not any forked Node workers.
+  process.execArgv.shift();
+  let released = false;
+  for await (const chunk of process.stdin) {
+    released = chunk[0] === 1;
+    break;
+  }
+  if (!released) process.exit(1);
+`)}`;
 
 /** Windows environment names are case insensitive, including in nested package-manager shells. */
 export function childEnvironment(extra: NodeJS.ProcessEnv = {}, inherit = true): NodeJS.ProcessEnv {
@@ -25,7 +37,7 @@ export function restrictedChildEnvironment(extra: NodeJS.ProcessEnv = {}): NodeJ
   return childEnvironment({ ...host, ...extra }, false);
 }
 
-async function snapshot(timeout = 3_000): Promise<ProcessIdentity[]> {
+async function snapshot(timeout = snapshotTimeout): Promise<ProcessIdentity[]> {
   const windows = process.platform === "win32";
   const { stdout } = await execute(
     windows ? "powershell.exe" : "ps",
@@ -72,15 +84,21 @@ export class OwnedProcess {
     cwd: string,
     extra: NodeJS.ProcessEnv = {},
     inherit = false,
+    startMode: "immediate" | "observed-node" = "immediate",
   ) {
-    this.child = spawn(command, args, {
+    const observeBeforeStart = startMode === "observed-node";
+    if (observeBeforeStart && command !== process.execPath)
+      throw new Error("Observed startup requires the current Node executable");
+    this.child = spawn(command, observeBeforeStart ? [observedNodePreload, ...args] : args, {
       cwd,
       env: inherit ? childEnvironment(extra, true) : restrictedChildEnvironment(extra),
       shell: false,
       windowsHide: true,
       detached: process.platform !== "win32",
-      stdio: ["ignore", "pipe", "pipe"],
+      stdio: [observeBeforeStart ? "pipe" : "ignore", "pipe", "pipe"],
     });
+    // Startup failure is reported through the child's exit and output.
+    this.child.stdin?.on("error", () => {});
     this.closed = new Promise((accept) => {
       this.child.once("error", () => {
         this.exited = true;
@@ -103,6 +121,18 @@ export class OwnedProcess {
     this.timer = setInterval(() => {
       void this.observe().catch(() => {});
     }, 1_000);
+  }
+
+  /** Release the Node entry point after its root process identity is recorded. */
+  async startObserved(signal?: AbortSignal): Promise<void> {
+    const { pid, stdin } = this.child;
+    if (!pid || !stdin) throw new Error("Observed Node startup is unavailable");
+    signal?.throwIfAborted();
+    await this.observe();
+    signal?.throwIfAborted();
+    if (this.exited || !this.identities.has(pid))
+      throw new Error("Could not observe the Node process before startup");
+    stdin.end(Buffer.from([1]));
   }
 
   async observe(): Promise<void> {
@@ -136,10 +166,10 @@ export class OwnedProcess {
   async stop(): Promise<Cleanup> {
     if (this.timer) clearInterval(this.timer);
     const stopBy = Date.now() + 25_000;
-    const remaining = () => {
+    const remaining = (limit = snapshotTimeout) => {
       const ms = stopBy - Date.now();
       if (ms <= 0) throw new Error("Cleanup deadline reached");
-      return Math.min(ms, 3_000);
+      return Math.min(ms, limit);
     };
     let inventoryAvailable = true;
     try {
@@ -171,6 +201,17 @@ export class OwnedProcess {
     try {
       const rows = await snapshot(remaining());
       const alive = rows.filter((row) => this.identities.get(row.pid)?.started === row.started);
+      // On Windows this snapshot follows root termination. A closed root and no surviving
+      // observed identities already verify cleanup when the initial inventory succeeded.
+      if (
+        process.platform === "win32" &&
+        inventoryAvailable &&
+        this.exited &&
+        this.identities.size > 0 &&
+        alive.length === 0
+      ) {
+        return { observed: this.identities.size, survivors: 0, verified: true };
+      }
       if (process.platform !== "win32" && this.child.pid) {
         try {
           process.kill(-this.child.pid, "SIGKILL");
@@ -200,7 +241,7 @@ export class OwnedProcess {
           }
         }
       }
-      await Promise.race([this.closed, delay(remaining())]);
+      await Promise.race([this.closed, delay(remaining(3_000))]);
       const after = await snapshot(remaining());
       const survivors = after.filter(
         (row) => this.identities.get(row.pid)?.started === row.started,

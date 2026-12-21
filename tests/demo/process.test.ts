@@ -19,7 +19,8 @@ test("restricted child environments exclude Git identity overrides", () => {
 });
 
 test("owned processes receive the restricted environment by default", {
-  timeout: 30_000,
+  // The fixture waits for readiness, then stops two owned processes in sequence.
+  timeout: 75_000,
 }, async () => {
   const key = "REPROLOCK_TEST_PARENT_SECRET";
   process.env[key] = "must-not-cross-boundary";
@@ -102,4 +103,25 @@ test("inventory failure does not skip termination of the owned child", {
   const cleanup = await owned.stop();
   assert.equal(owned.exited, true);
   assert.equal(cleanup.verified, false);
+});
+
+test("observed Node startup records a short-lived process before it executes", {
+  timeout: 45_000,
+}, async () => {
+  const owned = new OwnedProcess(
+    process.execPath,
+    ["-e", "process.stdout.write(process.execArgv[0] === '-e' ? 'started' : 'preload leaked')"],
+    process.cwd(),
+    {},
+    false,
+    "observed-node",
+  );
+  try {
+    await owned.startObserved();
+    assert.equal(await owned.closed, 0);
+    assert.equal(owned.output, "started");
+  } finally {
+    const cleanup = await owned.stop();
+    assert.equal(cleanup.verified, true);
+  }
 });
