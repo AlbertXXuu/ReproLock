@@ -15,6 +15,7 @@ export async function verifyBrand(root) {
     "alvenx-wordmark.svg",
     "alvenx-monogram.svg",
     "alvenx-ui.css",
+    "alvenx-glass-controls.css",
     "InstrumentSans-wdth-wght.woff2",
     "InstrumentSans-OFL.txt",
   ];

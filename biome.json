@@ -30,7 +30,7 @@
       "formatter": { "enabled": false }
     },
     {
-      "includes": ["docs/assets/alvenx-ui.css"],
+      "includes": ["docs/assets/alvenx-ui.css", "docs/assets/alvenx-glass-controls.css"],
       "formatter": { "enabled": false },
       "linter": { "enabled": false }
     },

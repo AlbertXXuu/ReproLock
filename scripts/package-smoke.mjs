@@ -56,6 +56,7 @@ try {
     "src/demo/public/app.css",
     "docs/assets/alvenx-wordmark.svg",
     "docs/assets/alvenx-ui.css",
+    "docs/assets/alvenx-glass-controls.css",
     "docs/assets/InstrumentSans-wdth-wght.woff2",
     "docs/assets/InstrumentSans-OFL.txt",
   ])
