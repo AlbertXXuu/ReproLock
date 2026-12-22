@@ -186,11 +186,11 @@ actual acceptance commands. Read the [project charter](PROJECT_CHARTER.md),
 
 ## Project gate
 
-The next engineering milestone is a complete, documented `init → review → check → run → verify`
-workflow using existing fixtures and authorized cases, with fresh-environment checks, useful failure
-messages and independently verifiable evidence. External adoption is recorded when observed and
-can guide later improvements. The current source alpha does not establish automatic generation,
-saved developer time, lower maintenance cost or production support; those claims need specific evidence.
+The `init → review → check → run → verify` workflow is available for local regressions. The next
+product gate is an outside maintainer completing the workflow independently and choosing to keep the
+standalone Playwright test or CI integration. The current evidence covers the cases above. Claims
+about automatic generation, authoring time, maintenance cost or production support need separate
+evidence.
 
 ReproLock code is licensed under [Apache-2.0](LICENSE). Instrument Sans is distributed under the
 [SIL Open Font License 1.1](docs/assets/InstrumentSans-OFL.txt); see
