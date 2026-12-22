@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
+import type { BigIntStats } from "node:fs";
 import {
   access,
   lstat,
   mkdir,
   mkdtemp,
+  open,
   opendir,
   readFile,
   readdir,
@@ -228,12 +231,40 @@ async function git(path: string, args: string[], signal?: AbortSignal): Promise<
   ).stdout.trim();
 }
 
+const servedFileLimit = 32 * 1024 * 1024;
+const servedTotalLimit = 512 * 1024 * 1024;
+
+async function readServedPath<T>(read: () => Promise<T>, portable: string): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR")
+      throw new Error(`Served path is missing or incomplete: ${portable}`, { cause: error });
+    if (code === "EACCES" || code === "EPERM")
+      throw new Error(`Served path cannot be read: ${portable}`, { cause: error });
+    throw error;
+  }
+}
+
+function unchangedServedFile(before: BigIntStats, after: BigIntStats): boolean {
+  return (
+    after.isFile() &&
+    before.dev === after.dev &&
+    before.ino === after.ino &&
+    before.size === after.size &&
+    before.mtimeNs === after.mtimeNs &&
+    before.ctimeNs === after.ctimeNs
+  );
+}
+
 async function servedSources(
   path: string,
   servedPaths: readonly string[],
   signal: AbortSignal,
 ): Promise<Record<string, string>> {
   const sources: Record<string, string> = {};
+  const buffer = Buffer.allocUnsafe(64 * 1024);
   let entries = 0;
   let bytes = 0;
   const visit = async (absolute: string, portable: string): Promise<void> => {
@@ -245,12 +276,12 @@ async function servedSources(
     );
     entries++;
     assert.ok(entries <= 10_000, "servedPaths exceeds 10,000 entries");
-    const info = await lstat(absolute);
+    const info = await readServedPath(() => lstat(absolute, { bigint: true }), portable);
     signal.throwIfAborted();
     assert.ok(!info.isSymbolicLink(), `servedPaths cannot contain symlinks: ${portable}`);
     if (info.isDirectory()) {
       const names: string[] = [];
-      const directory = await opendir(absolute);
+      const directory = await readServedPath(() => opendir(absolute), portable);
       for await (const entry of directory) {
         signal.throwIfAborted();
         names.push(entry.name);
@@ -262,13 +293,37 @@ async function servedSources(
       return;
     }
     assert.ok(info.isFile(), `servedPaths accepts only regular files and directories: ${portable}`);
-    assert.ok(info.size <= 16_777_216, `Served file exceeds 16 MiB: ${portable}`);
-    const contents = await readFile(absolute, { signal });
-    signal.throwIfAborted();
-    assert.ok(contents.length <= 16_777_216, `Served file changed or exceeds 16 MiB: ${portable}`);
-    bytes += contents.length;
-    assert.ok(bytes <= 536_870_912, "servedPaths exceeds 512 MiB");
-    sources[`served-file:${portable}`] = hash(contents);
+    const available = servedTotalLimit - bytes;
+    const assertSize = (size: number): void => {
+      assert.ok(size <= servedFileLimit, `Served file exceeds 32 MiB: ${portable}`);
+      assert.ok(size <= available, `servedPaths exceeds 512 MiB: ${portable}`);
+    };
+    assertSize(Number(info.size));
+    const limit = Math.min(servedFileLimit, available);
+    const digest = createHash("sha256");
+    const file = await readServedPath(() => open(absolute, "r"), portable);
+    const changeMessage = `Served file changed or was incomplete while reading: ${portable}`;
+    try {
+      assert.ok(unchangedServedFile(info, await file.stat({ bigint: true })), changeMessage);
+      let fileBytes = 0;
+      while (true) {
+        signal.throwIfAborted();
+        // One extra byte distinguishes exact-budget EOF from a file that grew after lstat.
+        const length = Math.min(buffer.length, limit - fileBytes + 1);
+        const { bytesRead } = await file.read(buffer, 0, length, null);
+        if (bytesRead === 0) break;
+        fileBytes += bytesRead;
+        assertSize(fileBytes);
+        digest.update(buffer.subarray(0, bytesRead));
+      }
+      const after = await readServedPath(() => lstat(absolute, { bigint: true }), portable);
+      signal.throwIfAborted();
+      assert.ok(BigInt(fileBytes) === info.size && unchangedServedFile(info, after), changeMessage);
+      bytes += fileBytes;
+      sources[`served-file:${portable}`] = digest.digest("hex");
+    } finally {
+      await file.close();
+    }
   };
   for (const portable of servedPaths) {
     signal.throwIfAborted();
@@ -276,11 +331,11 @@ async function servedSources(
     for (const segment of portable.split("/")) {
       cursor = join(cursor, segment);
       assert.ok(
-        !(await lstat(cursor)).isSymbolicLink(),
+        !(await readServedPath(() => lstat(cursor), portable)).isSymbolicLink(),
         `servedPaths cannot traverse symlinks: ${portable}`,
       );
     }
-    const rootPath = await realpath(cursor);
+    const rootPath = await readServedPath(() => realpath(cursor), portable);
     assert.ok(inside(path, rootPath), `servedPaths escaped its target: ${portable}`);
     await visit(rootPath, portable);
   }
@@ -711,9 +766,10 @@ export async function run(config: Config, cancellation: AbortSignal): Promise<Ru
             REPROLOCK_PLAYWRIGHT_MODULE_PATH: requireFromHere.resolve("@playwright/test"),
           },
           false,
+          "observed-node",
         );
         processes.push(browser);
-        await browser.observe();
+        await browser.startObserved(signal);
         execution.exitCode = await new Promise<number>((accept) => {
           const abort = () => accept(cancellation.aborted ? 130 : 124);
           signal.addEventListener("abort", abort, { once: true });
