@@ -11,8 +11,8 @@
     },
     {
       "path": "docs/assets/alvenx-monogram.svg",
-      "source": "foundation/brand/assets/alvenx-monogram.svg",
-      "sha256": "45367ec933c2ed8565cdf9e683fd4b856057d375435b46c62acb4fbb2cbeef16"
+      "source": "foundation/brand/production/favicon.svg",
+      "sha256": "077a6bb9f5519cfa08aa4b48a783533d9d512b2470f7c897843ad1691a93342a"
     },
     {
       "path": "docs/assets/alvenx-ui.css",
